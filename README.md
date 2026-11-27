@@ -27,7 +27,7 @@ npm run dev
 
 表单字段：姓名、邮箱、公司（选填）、服务方向、项目需求、联系授权。接口位于 `src/app/api/contact/route.ts`。
 
-通过 Cloudflare Email Sending 向 **contact@phasetide.com** 发送需求（邮箱为固定服务端收件人）。Reply-To 为客户邮箱，支持直接回复。
+通过飞书邮箱 SMTP 将咨询发到 **contact@phasetide.com**。在飞书邮箱中直接回复即可联系客户。业务邮箱接收成功后，网站会尝试向客户发送 HTML 确认邮件。
 
 ```sh
 cp .env.example .env.local
@@ -35,11 +35,12 @@ cp .env.example .env.local
 
 配置：
 
-- `CLOUDFLARE_API_TOKEN`：具备 Email Sending 权限的 Cloudflare API Token。
-- `CLOUDFLARE_ACCOUNT_ID`：Cloudflare 账户 ID。
-- `CONTACT_FROM_EMAIL`：Cloudflare 域下已验域的发信邮箱地址。
+- `FEISHU_SMTP_USER`：启用了 SMTP 的飞书发信邮箱完整地址。可用接收咨询的公共邮箱，也可用单独的发信邮箱。
+- `FEISHU_SMTP_PASSWORD`：该邮箱在飞书生成的专用密码。
 
-密钥仅在服务端使用，不得加 `NEXT_PUBLIC_` 前缀。需要先验证发信域名，并确保 contact@phasetide.com 实际可收件。
+飞书发信服务器为 `smtp.feishu.cn:465`，使用 TLS。个人邮箱在飞书桌面端的「设置 → 邮箱 → 第三方邮箱客户端登录」生成专用密码。公共邮箱在飞书管理后台的「产品设置 → 邮箱 → 地址管理 → 公共邮箱」编辑并启用 IMAP/SMTP。邮件组可以收件，发信需要使用启用了 SMTP 的邮箱。
+
+在 Vercel 的 Production 环境中将密码保存为敏感变量，再重新部署。密钥仅在服务端使用，不得加 `NEXT_PUBLIC_` 前缀。
 
 未配置邮件服务时，接口返回 503，UI 明确说明信息尚未发送并提供邮箱。发送失败保留表单；成功才清空。使用共享前后端校验、同源检查、24 KB 请求体限制、蜜罐字段和超时。没有将线索写入 Vercel 临时磁盘或浏览器存储。
 
@@ -62,4 +63,4 @@ cp .env.example .env.local
 - [Next.js 服务端与客户端组件](https://nextjs.org/docs/app/getting-started/server-and-client-components)
 - [shadcn/ui Next.js 安装](https://ui.shadcn.com/docs/installation/next)
 - [Vercel 环境变量](https://vercel.com/docs/environment-variables)
-- [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/get-started/send-email/)
+- [飞书业务系统 SMTP 更换指南](https://www.feishu.cn/hc/zh-CN/articles/221905160046-邮箱迁移过程中业务系统-smtp-更换指南)

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createTransport } from "nodemailer";
 import { validateLead } from "@/lib/contact";
 import { site } from "@/lib/site";
 import {
@@ -69,61 +70,50 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
 
-  const token = process.env.CLOUDFLARE_API_TOKEN;
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!token || !accountId || !from)
+  const user = process.env.FEISHU_SMTP_USER?.trim();
+  const pass = process.env.FEISHU_SMTP_PASSWORD;
+  if (!user || !pass)
     return NextResponse.json(
       {
-        message:
-          "在线表单暂未开通，您的信息尚未发送。请直接发送邮件至 contact@phasetide.com。",
+        message: `在线表单暂未开通，您的信息尚未发送。请直接发送邮件至 ${site.email}。`,
       },
       { status: 503 },
     );
 
-  const send = (to: string, content: EmailContent, replyTo?: string) =>
-    fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          to: [to],
-          from: { address: from, name: "PhaseTide 相位潮汐" },
-          ...(replyTo ? { reply_to: replyTo } : {}),
-          subject: content.subject,
-          html: content.html,
-        }),
-        signal: AbortSignal.timeout(10000),
-      },
-    );
-
-  const lead = buildLeadEmail(data);
-  const acknowledgment = buildAcknowledgmentEmail(data);
+  const mailer = createTransport({
+    host: "smtp.feishu.cn",
+    port: 465,
+    secure: true,
+    auth: { user, pass },
+    dnsTimeout: 5000,
+    connectionTimeout: 5000,
+    greetingTimeout: 5000,
+    socketTimeout: 10000,
+  });
+  const send = (to: string, content: EmailContent, replyTo: string) =>
+    mailer.sendMail({
+      from: { address: user, name: "PhaseTide 相位潮汐" },
+      to: { address: to, name: "" },
+      replyTo: { address: replyTo, name: "" },
+      ...content,
+    });
 
   try {
-    const [leadResult] = await Promise.allSettled([
-      send(site.email, lead, data.email),
-      send(data.email, acknowledgment),
-    ]);
-
-    const leadOk =
-      leadResult.status === "fulfilled" && leadResult.value.ok;
-    if (!leadOk) throw new Error("Lead delivery failed");
-
-    return NextResponse.json({
-      message: "需求已发送。我们会通过您留下的邮箱与您联系。",
-    });
+    await send(site.email, buildLeadEmail(data), data.email);
   } catch {
     return NextResponse.json(
       {
-        message:
-          "暂时无法发送，您填写的内容已保留在页面。请稍后重试，或直接发送邮件至 contact@phasetide.com。",
+        message: `暂时无法发送，您填写的内容已保留在页面。请稍后重试，或直接发送邮件至 ${site.email}。`,
       },
       { status: 502 },
     );
   }
+
+  // A failed receipt must not prompt a retry of an already delivered lead.
+  await send(data.email, buildAcknowledgmentEmail(data), site.email).catch(
+    () => {},
+  );
+  return NextResponse.json({
+    message: "需求已发送。我们会通过您留下的邮箱与您联系。",
+  });
 }

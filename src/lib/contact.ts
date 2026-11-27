@@ -31,7 +31,10 @@ export function validateLead(value: unknown): {
   const errors: FieldErrors = {};
   if (!data.name || data.name.length > 80)
     errors.name = "请填写姓名（不超过 80 字）。";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || data.email.length > 254)
+  if (
+    !/^[^\s@<>,;:"()\\\p{Cc}]+@[^\s@<>,;:"()\\\p{Cc}]+\.[^\s@<>,;:"()\\\p{Cc}]+$/u.test(data.email) ||
+    data.email.length > 254
+  )
     errors.email = "请填写有效的邮箱地址。";
   if (data.company.length > 120)
     errors.company = "公司名称请控制在 120 字以内。";
