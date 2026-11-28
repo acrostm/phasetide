@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { site } from "@/lib/site";
+
 export function About() {
   return (
     <section
@@ -15,26 +17,20 @@ export function About() {
             height={36}
             className="mb-5"
           />
-          <h2
-            id="about-title"
-            className="text-3xl font-semibold tracking-tight"
-          >
-            与业务同频，
-            <br />
-            让改变发生。
+          <h2 id="about-title" className="text-3xl font-semibold tracking-tight">
+            关于 {site.name} {site.chineseName}
           </h2>
         </div>
         <div className="flex flex-col gap-5 text-base leading-8 text-muted-foreground">
           <p>
-            我们是 PhaseTide，相位潮汐。一家立足深圳、专注软件工程与 AI
-            落地的科技公司。
+            {site.name} {site.chineseName}是{site.company}
+            的品牌。我们在深圳，为企业提供定制软件开发、FDE 嵌入式工程和 AI
+            训练与部署服务。
           </p>
           <p>
-            我们相信，技术的价值最终体现在真实的使用中。因此，我们从业务问题出发，把产品思维、工程实践与
-            AI 能力连接起来，陪伴团队从想法走到落地。
-          </p>
-          <p className="text-sm font-medium text-foreground">
-            理解问题 · 务实构建 · 长期演进
+            我们开发 Web 应用和企业内部系统，协助对接已有系统。FDE（Forward
+            Deployed Engineering）服务由工程师与客户团队共同梳理业务、验证原型并交付。AI
+            项目可从数据准备和模型微调开始，再推进到私有化部署与推理优化。
           </p>
         </div>
       </div>

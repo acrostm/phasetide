@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/lib/site";
-export const metadata = { title: "隐私说明" };
+
+export const metadata: Metadata = {
+  title: "隐私说明",
+  description: "了解相位潮汐如何处理官网咨询表单信息，以及如何联系我们。",
+  robots: { index: false, follow: true },
+};
+
 export default function Privacy() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-7 px-6 py-20">
