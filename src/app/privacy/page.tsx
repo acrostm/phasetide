@@ -14,7 +14,7 @@ export default function Privacy() {
       </p>
       <h2 className="text-xl font-semibold">信息如何处理</h2>
       <p className="leading-8 text-muted-foreground">
-        表单信息通过邮件服务发送至我们的业务邮箱。我们仅为回应咨询和跟进合作使用这些信息，不会将其用于未经您同意的营销订阅。请勿在表单中提交密码、密钥或其他敏感信息。
+        表单信息通过 Bark 推送到负责跟进咨询的设备，网站不保存表单副本。我们仅为回应咨询和跟进合作使用这些信息，不会将其用于未经您同意的营销订阅。请勿在表单中提交密码、密钥或其他敏感信息。
       </p>
       <h2 className="text-xl font-semibold">联系我们</h2>
       <p className="leading-8 text-muted-foreground">
