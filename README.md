@@ -1,6 +1,10 @@
 # PhaseTide 相位潮汐官网
 
-中文企业官网，基于 Next.js 16 App Router、React 19、TypeScript、Tailwind CSS 4、shadcn/ui（Base UI）与 Lucide。适合直接导入 Vercel。生产页面默认服务端渲染，导航与表单为独立客户端组件，无外部字体依赖。
+[简体中文官网](https://www.phasetide.com/) · [English website](https://www.phasetide.com/en)
+
+PhaseTide (相位潮汐) is a Shenzhen technology company offering custom software development, forward deployed engineering (FDE), and AI model training and deployment.
+
+中英双语企业官网，基于 Next.js 16 App Router、React 19、TypeScript、Tailwind CSS 4、shadcn/ui（Base UI）与 Lucide。适合直接导入 Vercel。首页正文在服务端生成，导航与表单为独立客户端组件，无外部字体依赖。
 
 ## 本地开发
 
@@ -39,6 +43,8 @@ Bark 接受所有推送后，表单才显示成功。未配置或推送失败时
 
 ## 维护结构
 
+- `/` 和 `/en` 使用相同的页面组件，分别提供可直接访问的中英文页面。首页的规范网址和双向语言标记由 `src/lib/home-seo.ts` 统一生成。网站地图包含两版首页。
+- `src/lib/site-en.ts`：英文服务和页面文案。
 - `src/lib/site.ts`：公司信息、服务内容、流程与导航。
 - `src/components/site/`：各官网区块与表单。
 - `src/components/ui/`：通过官方 CLI 安装的 shadcn/ui 组件；按钮和输入控件统一调整为适合官网的 44–48px 高度。

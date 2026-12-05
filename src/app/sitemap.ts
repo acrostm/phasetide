@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { homeUrl } from "@/lib/site";
+import { homepageUrls } from "@/lib/home-seo";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: homeUrl }];
+  return Object.values(homepageUrls).map((url) => ({ url }));
 }

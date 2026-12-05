@@ -1,8 +1,13 @@
 import { Suspense } from "react";
 import { Mail, ArrowUpRight } from "lucide-react";
 import { ContactForm } from "./contact-form";
+import type { SiteLocale } from "@/lib/locales";
 import { site } from "@/lib/site";
-export function Contact() {
+import { siteEn } from "@/lib/site-en";
+
+export function Contact({ locale = "zh-CN" }: { locale?: SiteLocale }) {
+  const isEnglish = locale === "en";
+
   return (
     <section
       id="contact"
@@ -14,16 +19,28 @@ export function Contact() {
           id="contact-title"
           className="text-3xl leading-[1.4] font-semibold tracking-tight lg:text-[42px]"
         >
-          下一个突破，
-          <br />
-          从一次对话开始。
+          {isEnglish ? (
+            siteEn.contact.title
+          ) : (
+            <>
+              下一个突破，
+              <br />
+              从一次对话开始。
+            </>
+          )}
         </h2>
         <p className="mt-7 max-w-sm text-sm leading-8 text-muted-foreground">
-          告诉我们您的业务目标与技术挑战。
-          <br />
-          无论是清晰的需求，还是一个初步的想法，
-          <br className="hidden lg:block" />
-          都值得一起探索。
+          {isEnglish ? (
+            siteEn.contact.description
+          ) : (
+            <>
+              告诉我们您的业务目标与技术挑战。
+              <br />
+              无论是清晰的需求，还是一个初步的想法，
+              <br className="hidden lg:block" />
+              都值得一起探索。
+            </>
+          )}
         </p>
         <a
           href={`mailto:${site.email}`}
@@ -34,13 +51,20 @@ export function Contact() {
           <ArrowUpRight className="size-4" aria-hidden="true" />
         </a>
         <p className="mt-4 text-xs text-muted-foreground">
-          也欢迎直接邮件联系。
+          {isEnglish ? siteEn.contact.emailNote : "也欢迎直接邮件联系。"}
         </p>
       </div>
       <Suspense
-        fallback={<p className="text-muted-foreground">正在加载咨询表单…</p>}
+        fallback={
+          <p className="text-muted-foreground">
+            {isEnglish ? siteEn.contact.loading : "正在加载咨询表单…"}
+          </p>
+        }
       >
-        <ContactForm />
+        <ContactForm
+          locale={locale}
+          serviceLabels={isEnglish ? siteEn.serviceLabels : undefined}
+        />
       </Suspense>
     </section>
   );

@@ -1,5 +1,10 @@
+import type { SiteLocale } from "@/lib/locales";
 import { deliverySteps } from "@/lib/site";
-export function Delivery() {
+import { siteEn } from "@/lib/site-en";
+
+export function Delivery({ locale }: { locale: SiteLocale }) {
+  const english = locale === "en";
+  const steps = english ? siteEn.deliverySteps : deliverySteps;
   return (
     <section
       id="delivery"
@@ -12,18 +17,30 @@ export function Delivery() {
             id="delivery-title"
             className="text-3xl font-semibold tracking-tight md:text-4xl"
           >
-            好的交付，
-            <br className="md:hidden" />
-            始于同频。
+            {english ? (
+              siteEn.delivery.title
+            ) : (
+              <>
+                好的交付，
+                <br className="md:hidden" />
+                始于同频。
+              </>
+            )}
           </h2>
           <p className="max-w-sm text-sm leading-7 text-inverse-muted">
-            以可验证的节奏推进，从业务理解到长期演进。
-            <br />
-            每个阶段，都有明确的目标和交付物。
+            {english ? (
+              siteEn.delivery.description
+            ) : (
+              <>
+                以可验证的节奏推进，从业务理解到长期演进。
+                <br />
+                每个阶段，都有明确的目标和交付物。
+              </>
+            )}
           </p>
         </div>
         <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          {deliverySteps.map((step, i) => (
+          {steps.map((step, i) => (
             <li
               key={step.title}
               className="border-t border-inverse-muted/30 pt-6"

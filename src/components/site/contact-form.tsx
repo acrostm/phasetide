@@ -19,9 +19,81 @@ import {
 } from "@/components/ui/field";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
-import { serviceOptions } from "@/lib/site";
-import { validateLead, type FieldErrors } from "@/lib/contact";
-export function ContactForm() {
+import type { SiteLocale } from "@/lib/locales";
+import { serviceOptions, site } from "@/lib/site";
+import {
+  contactValidationErrors,
+  validateLead,
+  type FieldErrors,
+} from "@/lib/contact";
+
+const formCopy = {
+  "zh-CN": {
+    label: "项目咨询表单",
+    name: "姓名",
+    namePlaceholder: "如何称呼您",
+    email: "工作邮箱",
+    company: "公司",
+    optional: "（选填）",
+    companyPlaceholder: "您的公司或团队名称",
+    service: "感兴趣的服务",
+    servicePlaceholder: "请选择一个方向",
+    message: "项目需求",
+    messagePlaceholder:
+      "您希望解决什么问题？可以聊聊项目目标、当前进展或预期时间。",
+    messageDescription: "10–3000 字，无需准备完整的需求文档。",
+    consent: "我同意 PhaseTide 就此需求与我联系，并已阅读",
+    privacy: "隐私说明",
+    punctuation: "。",
+    submitting: "正在发送…",
+    submit: "提交需求",
+    sent: "感谢您的信任",
+    failed: "尚未发送",
+    networkError: `网络暂时不可用，您的内容已保留。请重试，或发送邮件至 ${site.email}。`,
+  },
+  en: {
+    label: "Project inquiry form",
+    name: "Name",
+    namePlaceholder: "Your name",
+    email: "Work email",
+    company: "Company",
+    optional: "(optional)",
+    companyPlaceholder: "Your company or team",
+    service: "Service of interest",
+    servicePlaceholder: "Select a service",
+    message: "Project details",
+    messagePlaceholder:
+      "What problem are you looking to solve? Tell us about your goals, progress or timeline.",
+    messageDescription: "10–3,000 characters. A brief overview is enough.",
+    consent:
+      "I agree that PhaseTide may contact me about this inquiry and have read the ",
+    privacy: "privacy notice",
+    punctuation: ".",
+    submitting: "Sending…",
+    submit: "Send inquiry",
+    sent: "Inquiry sent",
+    failed: "Inquiry not sent",
+    networkError: `We could not connect. Your details are still on this page. Try again or email ${site.email}.`,
+  },
+};
+
+function englishStatus(success: boolean, status: number) {
+  if (success) return "We’ll follow up at the email address you provided.";
+  if (status === 422) return "Check the highlighted fields and try again.";
+  if (status === 413)
+    return "Your message is too long. Shorten it and try again.";
+  return `Your details are still on this page. Try again or email ${site.email}.`;
+}
+
+export function ContactForm({
+  locale = "zh-CN",
+  serviceLabels = serviceOptions,
+}: {
+  locale?: SiteLocale;
+  serviceLabels?: readonly string[];
+}) {
+  const copy = formCopy[locale];
+  const isEnglish = locale === "en";
   const [chosenService, setService] = useState<string | undefined>(undefined);
   const selected = useSearchParams().get("service") || "";
   const service =
@@ -45,7 +117,7 @@ export function ContactForm() {
       service,
       consent,
     };
-    const result = validateLead(payload);
+    const result = validateLead(payload, locale);
     setErrors(result.errors);
     setStatus(null);
     if (!result.data) {
@@ -61,11 +133,24 @@ export function ContactForm() {
         body: JSON.stringify(result.data),
         signal: AbortSignal.timeout(15000),
       });
-      const body = await response.json();
-      if (body.errors) setErrors(body.errors);
+      const body: { message?: string; errors?: FieldErrors } =
+        await response.json();
+      const serverErrors = body.errors;
+      if (serverErrors)
+        setErrors(
+          isEnglish
+            ? Object.fromEntries(
+                Object.entries(contactValidationErrors.en).filter(
+                  ([field]) => field in serverErrors,
+                ),
+              )
+            : serverErrors,
+        );
       setStatus({
         success: response.ok,
-        message: body.message || "发送失败，请稍后重试。",
+        message: isEnglish
+          ? englishStatus(response.ok, response.status)
+          : body.message || "发送失败，请稍后重试。",
       });
       if (response.ok) {
         form.reset();
@@ -75,8 +160,7 @@ export function ContactForm() {
     } catch {
       setStatus({
         success: false,
-        message:
-          "网络暂时不可用，您的内容已保留。请重试，或发送邮件至 contact@phasetide.com。",
+        message: copy.networkError,
       });
     } finally {
       setPending(false);
@@ -87,19 +171,19 @@ export function ContactForm() {
     <form
       onSubmit={submit}
       noValidate
-      aria-label="项目咨询表单"
+      aria-label={copy.label}
       className="md:border-l md:border-border md:pl-10 lg:pl-12"
     >
       <FieldGroup>
         <FieldGroup className="grid gap-5 sm:grid-cols-2">
           <Field data-invalid={!!errors.name}>
             <FieldLabel htmlFor="name">
-              姓名 <span className="text-primary">*</span>
+              {copy.name} <span className="text-primary">*</span>
             </FieldLabel>
             <Input
               id="name"
               name="name"
-              placeholder="如何称呼您"
+              placeholder={copy.namePlaceholder}
               autoComplete="name"
               maxLength={80}
               required
@@ -110,7 +194,7 @@ export function ContactForm() {
           </Field>
           <Field data-invalid={!!errors.email}>
             <FieldLabel htmlFor="email">
-              工作邮箱 <span className="text-primary">*</span>
+              {copy.email} <span className="text-primary">*</span>
             </FieldLabel>
             <Input
               id="email"
@@ -128,13 +212,15 @@ export function ContactForm() {
         </FieldGroup>
         <Field data-invalid={!!errors.company}>
           <FieldLabel htmlFor="company">
-            公司{" "}
-            <span className="font-normal text-muted-foreground">（选填）</span>
+            {copy.company}{" "}
+            <span className="font-normal text-muted-foreground">
+              {copy.optional}
+            </span>
           </FieldLabel>
           <Input
             id="company"
             name="company"
-            placeholder="您的公司或团队名称"
+            placeholder={copy.companyPlaceholder}
             autoComplete="organization"
             maxLength={120}
             aria-invalid={!!errors.company}
@@ -143,7 +229,7 @@ export function ContactForm() {
         </Field>
         <Field data-invalid={!!errors.service}>
           <FieldLabel htmlFor="service">
-            感兴趣的服务 <span className="text-primary">*</span>
+            {copy.service} <span className="text-primary">*</span>
           </FieldLabel>
           <NativeSelect
             id="service"
@@ -156,11 +242,11 @@ export function ContactForm() {
             className="w-full"
           >
             <NativeSelectOption value="" disabled>
-              请选择一个方向
+              {copy.servicePlaceholder}
             </NativeSelectOption>
-            {serviceOptions.map((option) => (
+            {serviceOptions.map((option, index) => (
               <NativeSelectOption key={option} value={option}>
-                {option}
+                {serviceLabels[index] ?? option}
               </NativeSelectOption>
             ))}
           </NativeSelect>
@@ -168,12 +254,12 @@ export function ContactForm() {
         </Field>
         <Field data-invalid={!!errors.message}>
           <FieldLabel htmlFor="message">
-            项目需求 <span className="text-primary">*</span>
+            {copy.message} <span className="text-primary">*</span>
           </FieldLabel>
           <Textarea
             id="message"
             name="message"
-            placeholder="您希望解决什么问题？可以聊聊项目目标、当前进展或预期时间。"
+            placeholder={copy.messagePlaceholder}
             rows={4}
             minLength={10}
             maxLength={3000}
@@ -182,7 +268,7 @@ export function ContactForm() {
             aria-describedby="message-description message-error"
           />
           <FieldDescription id="message-description">
-            10–3000 字，无需准备完整的需求文档。
+            {copy.messageDescription}
           </FieldDescription>
           <FieldError id="message-error">{errors.message}</FieldError>
         </Field>
@@ -206,15 +292,15 @@ export function ContactForm() {
               id="consent-label"
               className="text-xs leading-5 text-muted-foreground"
             >
-              我同意 PhaseTide 就此需求与我联系，并已阅读
+              {copy.consent}
               <Link
-                href="/privacy"
+                href={isEnglish ? "/en/privacy" : "/privacy"}
                 target="_blank"
                 className="text-primary underline underline-offset-2"
               >
-                隐私说明
+                {copy.privacy}
               </Link>
-              。
+              {copy.punctuation}
             </label>
           </div>
           <FieldError id="consent-error">{errors.consent}</FieldError>
@@ -223,11 +309,11 @@ export function ContactForm() {
           {pending ? (
             <>
               <LoaderCircle className="animate-spin" data-icon="inline-start" />
-              正在发送…
+              {copy.submitting}
             </>
           ) : (
             <>
-              提交需求
+              {copy.submit}
               <ArrowUpRight data-icon="inline-end" />
             </>
           )}
@@ -237,7 +323,7 @@ export function ContactForm() {
             <Alert variant={status.success ? "default" : "destructive"}>
               {status.success ? <CircleCheck /> : <Info />}
               <AlertTitle>
-                {status.success ? "感谢您的信任" : "尚未发送"}
+                {status.success ? copy.sent : copy.failed}
               </AlertTitle>
               <AlertDescription>{status.message}</AlertDescription>
             </Alert>

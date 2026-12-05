@@ -1,8 +1,11 @@
 import { ActionLink } from "./action-link";
 import { Code2, Layers3, Sparkles, ArrowUpRight } from "lucide-react";
+import type { SiteLocale } from "@/lib/locales";
 import { services } from "@/lib/site";
+import { siteEn } from "@/lib/site-en";
 const icons = [Code2, Layers3, Sparkles];
-export function Solutions() {
+export function Solutions({ locale }: { locale: SiteLocale }) {
+  const english = locale === "en";
   return (
     <section
       id="solutions"
@@ -14,17 +17,24 @@ export function Solutions() {
           id="solutions-title"
           className="text-3xl leading-tight font-semibold tracking-tight md:text-4xl"
         >
-          我们的解决方案
+          {english ? siteEn.solutions.title : "我们的解决方案"}
         </h2>
         <p className="max-w-sm text-sm leading-7 text-muted-foreground">
-          以工程能力与业务理解，
-          <br />
-          帮助企业将技术潜力转化为实际价值。
+          {english ? (
+            siteEn.solutions.description
+          ) : (
+            <>
+              以工程能力与业务理解，
+              <br />
+              帮助企业将技术潜力转化为实际价值。
+            </>
+          )}
         </p>
       </div>
       <div className="grid gap-10 md:grid-cols-3 md:gap-0">
-        {services.map((service, i) => {
+        {services.map((entry, i) => {
           const Icon = icons[i];
+          const service = english ? siteEn.services[i] : entry;
           return (
             <article
               key={service.title}
@@ -61,9 +71,9 @@ export function Solutions() {
               <ActionLink
                 variant="link"
                 className="mt-7 self-start px-0"
-                href={`?service=${encodeURIComponent(service.title)}#contact`}
+                href={`?service=${encodeURIComponent(entry.title)}#contact`}
               >
-                聊聊这个方向
+                {english ? siteEn.solutions.action : "聊聊这个方向"}
                 <ArrowUpRight data-icon="inline-end" />
               </ActionLink>
             </article>
